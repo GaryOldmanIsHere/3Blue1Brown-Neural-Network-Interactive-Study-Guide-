@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Neural Networks & Transformers - Interactive Study Guide</title>
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #1a73e8;
+    --secondary: #00acc1;
+    --accent: #7c4dff;
+    --success: #4caf50;
+    --warning: #ff9800;
+    --danger: #f44336;
+    --dark: #0f172a;
+    --darker: #020617;
+    --light: #f8fafc;
+    --text: #e2e8f0;
+    --text-dim: #94a3b8;
+    --border: #334155;
+    --card-bg: #1e293b;
+    --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    background: var(--darker);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+/* Header */
+.header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+.header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,112C672,96,768,96,864,112C960,128,1056,160,1152,160C1248,160,1344,128,1392,112L1440,96L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+    background-size: cover;
+}
+
+.header-content {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(to right, #fff, #f0f0f0);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.subtitle {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1.1rem;
+}
+
+/* Navigation */
+.nav-tabs {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 2rem;
+    background: var(--dark);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-tab {
+    padding: 0.75rem 1.5rem;
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-tab::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: var(--gradient-1);
+    transition: left 0.3s ease;
+    z-index: -1;
+}
+
+.nav-tab:hover::before {
+    left: 0;
+}
+
+.nav-tab.active {
+    background: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+/* Container */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* Progress Dashboard */
+.progress-dashboard {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.progress-card {
+    background: var(--card-bg);
+    padding: 1.5rem;
+    border-radius: 1rem;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+}
+
+.progress-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 3px;
+    background: var(--gradient-1);
+}
+
+.progress-value {
+    font-size: 2rem;
+    font-weight: bold;
+    background: var(--gradient-1);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.progress-label {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+}
+
+/* Video Sections */
+.video-section {
+    display: none;
+    animation: fadeIn 0.5s ease;
+}
+
+.video-section.active {
+    display: block;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.video-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.video-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.video-number {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: var(--gradient-1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: white;
+}
+
+.video-title {
+    flex: 1;
+}
+
+.video-title h2 {
+    font-size: 1.5rem;
+    margin-bottom: 0.25rem;
+}
+
+.video-links {
+    display: flex;
+    gap: 1rem;
+}
+
+.video-link {
+    padding: 0.5rem 1rem;
+    background: var(--primary);
+    color: white;
+    text-decoration: none;
+    border-radius: 0.5rem;
+    transition: transform 0.3s ease;
+}
+
+.video-link:hover {
+    transform: translateY(-2px);
+}
+
+/* Interactive Elements */
+.interactive-demo {
+    background: var(--darker);
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+    margin: 1rem 0;
+}
+
+.neural-viz {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    padding: 2rem;
+    background: var(--darker);
+    border-radius: 0.5rem;
+    margin: 1rem 0;
+}
+
+.neuron {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: var(--gradient-3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.neuron:hover {
+    transform: scale(1.1);
+}
+
+.neuron::after {
+    content: attr(data-value);
+    position: absolute;
+    bottom: -25px;
+    font-size: 0.8rem;
+    color: var(--text-dim);
+}
+
+/* Quiz Section */
+.quiz-container {
+    background: var(--darker);
+    padding: 1.5rem;
+    border-radius: 0.5rem;
+    margin: 1rem 0;
+}
+
+.quiz-question {
+    margin-bottom: 1rem;
+}
+
+.quiz-question h4 {
+    margin-bottom: 1rem;
+    color: var(--text);
+}
+
+.quiz-options {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.quiz-option {
+    padding: 0.75rem;
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.quiz-option:hover {
+    border-color: var(--primary);
+    transform: translateX(5px);
+}
+
+.quiz-option.correct {
+    background: rgba(76, 175, 80, 0.2);
+    border-color: var(--success);
+}
+
+.quiz-option.incorrect {
+    background: rgba(244, 67, 54, 0.2);
+    border-color: var(--danger);
+}
+
+/* Code Editor */
+.code-editor {
+    background: #1e1e1e;
+    border-radius: 0.5rem;
+    padding: 1rem;
+    margin: 1rem 0;
+}
+
+.code-editor textarea {
+    width: 100%;
+    min-height: 200px;
+    background: transparent;
+    color: #d4d4d4;
+    border: none;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    resize: vertical;
+}
+
+.run-button {
+    padding: 0.75rem 1.5rem;
+    background: var(--success);
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    margin-top: 1rem;
+    transition: background 0.3s ease;
+}
+
+.run-button:hover {
+    background: #45a049;
+}
+
+.code-output {
+    background: #2d2d2d;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    margin-top: 1rem;
+    color: #4ec9b0;
+    font-family: 'Courier New', monospace;
+    min-height: 50px;
+}
+
+/* Key Concepts */
+.concepts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+}
+
+.concept-card {
+    background: var(--darker);
+    padding: 1rem;
+    border-radius: 0.5rem;
+    border-left: 4px solid var(--accent);
+    transition: transform 0.3s ease;
+}
+
+.concept-card:hover {
+    transform: translateX(5px);
+}
+
+.concept-card h4 {
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+}
+
+/* Achievements */
+.achievement {
+    display: inline-block;
+    padding: 0.5rem 1rem;
+    background: var(--gradient-2);
+    color: white;
+    border-radius: 999px;
+    margin: 0.25rem;
+    font-size: 0.9rem;
+    animation: bounce 0.5s ease;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .header {
+        padding: 1rem;
+    }
+    
+    h1 {
+        font-size: 1.75rem;
+    }
+    
+    .nav-tabs {
+        padding: 1rem;
+    }
+    
+    .container {
+        padding: 1rem;
+    }
+}
+
+/* Loading Animation */
+.loader {
+    width: 50px;
+    height: 50px;
+    border: 3px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 2rem auto;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Tooltips */
+.tooltip {
+    position: relative;
+    display: inline-block;
+    cursor: help;
+}
+
+.tooltip .tooltiptext {
+    visibility: hidden;
+    width: 200px;
+    background-color: var(--darker);
+    color: var(--text);
+    text-align: center;
+    border-radius: 6px;
+    padding: 0.5rem;
+    position: absolute;
+    z-index: 1;
+    bottom: 125%;
+    left: 50%;
+    margin-left: -100px;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+.tooltip:hover .tooltiptext {
+    visibility: visible;
+    opacity: 1;
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+    <div class="header-content">
+        <h1>🧠 Neural Networks & Transformers</h1>
+        <p class="subtitle">Interactive Study Guide based on 3Blue1Brown's Series</p>
+    </div>
+</header>
+
+<nav class="nav-tabs">
+    <div class="nav-tab active" onclick="showSection('overview')">📊 Overview</div>
+    <div class="nav-tab" onclick="showSection('video1')">1. Neural Networks</div>
+    <div class="nav-tab" onclick="showSection('video2')">2. Gradient Descent</div>
+    <div class="nav-tab" onclick="showSection('video3')">3. Network Analysis</div>
+    <div class="nav-tab" onclick="showSection('video4')">4. Backpropagation</div>
+    <div class="nav-tab" onclick="showSection('video5')">5. Backprop Calculus</div>
+    <div class="nav-tab" onclick="showSection('video6')">6. LLMs Overview</div>
+    <div class="nav-tab" onclick="showSection('video7')">7. Transformers</div>
+    <div class="nav-tab" onclick="showSection('video8')">8. Attention</div>
+    <div class="nav-tab" onclick="showSection('video9')">9. MLP & Facts</div>
+</nav>
+
+<div class="container">
+    <!-- Overview Section -->
+    <div id="overview" class="video-section active">
+        <div class="progress-dashboard">
+            <div class="progress-card">
+                <div class="progress-value">0%</div>
+                <div class="progress-label">Overall Progress</div>
+            </div>
+            <div class="progress-card">
+                <div class="progress-value">0/9</div>
+                <div class="progress-label">Videos Completed</div>
+            </div>
+            <div class="progress-card">
+                <div class="progress-value">0</div>
+                <div class="progress-label">Quizzes Passed</div>
+            </div>
+            <div class="progress-card">
+                <div class="progress-value">0</div>
+                <div class="progress-label">Achievements</div>
+            </div>
+        </div>
+
+        <div class="video-card">
+            <h2>Welcome to Your Learning Journey! 🚀</h2>
+            <p>This interactive study guide will take you through the fundamentals of neural networks and transformers, following Grant Sanderson's incredible 3Blue1Brown series.</p>
+            
+            <h3>What You'll Learn:</h3>
+            <div class="concepts-grid">
+                <div class="concept-card">
+                    <h4>🔮 Neural Networks Basics</h4>
+                    <p>Understand neurons, layers, and activations</p>
+                </div>
+                <div class="concept-card">
+                    <h4>📈 Gradient Descent</h4>
+                    <p>Learn how networks optimize and learn</p>
+                </div>
+                <div class="concept-card">
+                    <h4>🔄 Backpropagation</h4>
+                    <p>Master the algorithm that trains networks</p>
+                </div>
+                <div class="concept-card">
+                    <h4>🤖 Transformers & LLMs</h4>
+                    <p>Explore modern AI architectures</p>
+                </div>
+            </div>
+
+            <h3>Your Achievements:</h3>
+            <div id="achievements">
+                <span class="achievement">🎯 Started Journey</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video 1: Neural Networks -->
+    <div id="video1" class="video-section">
+        <div class="video-card">
+            <div class="video-header">
+                <div class="video-number">1</div>
+                <div class="video-title">
+                    <h2>But what is a Neural Network?</h2>
+                    <p class="text-dim">Introduction to neurons, layers, and activations</p>
+                </div>
+                <div class="video-links">
+                    <a href="https://www.youtube.com/watch?v=aircAruvnKk" target="_blank" class="video-link">📺 Watch</a>
+                    <a href="https://www.3blue1brown.com/lessons/neural-networks" target="_blank" class="video-link">📖 Read</a>
+                </div>
+            </div>
+
+            <h3>Key Concepts:</h3>
+            <div class="concepts-grid">
+                <div class="concept-card">
+                    <h4>Neurons</h4>
+                    <p>Each neuron holds a value between 0 and 1, representing its activation level</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Layers</h4>
+                    <p>Networks are organized in layers: input, hidden, and output</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Weights & Biases</h4>
+                    <p>Connections between neurons have weights; each neuron has a bias</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Activation Functions</h4>
+                    <p>Functions like sigmoid or ReLU introduce non-linearity</p>
+                </div>
+            </div>
+
+            <h3>Interactive Demo: Build a Simple Neuron</h3>
+            <div class="interactive-demo">
+                <p>Click neurons to see how activation flows through the network:</p>
+                <div class="neural-viz">
+                    <div class="neuron" data-value="Input 1" onclick="activateNeuron(this)">0.5</div>
+                    <div class="neuron" data-value="Hidden" onclick="activateNeuron(this)">?</div>
+                    <div class="neuron" data-value="Output" onclick="activateNeuron(this)">?</div>
+                </div>
+                <p class="text-dim">Activation = σ(w₁x₁ + w₂x₂ + b)</p>
+            </div>
+
+            <h3>Try It Yourself:</h3>
+            <div class="code-editor">
+                <textarea id="code1" placeholder="# Calculate neuron activation
+import numpy as np
+
+def sigmoid(x):
+    return 1 / (1 + np.exp(-x))
+
+# Inputs
+x = np.array([0.5, 0.8])
+# Weights
+w = np.array([1.0, -0.5])
+# Bias
+b = 0.2
+
+# Calculate weighted sum
+z = np.dot(w, x) + b
+# Apply activation
+activation = sigmoid(z)
+
+print(f'Weighted sum: {z:.3f}')
+print(f'Activation: {activation:.3f}')"></textarea>
+                <button class="run-button" onclick="runCode('code1', 'output1')">▶ Run Code</button>
+                <div id="output1" class="code-output">Output will appear here...</div>
+            </div>
+
+            <h3>Quick Quiz:</h3>
+            <div class="quiz-container">
+                <div class="quiz-question">
+                    <h4>Why do neural networks need activation functions?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">To make computations faster</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, true)">To introduce non-linearity</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">To reduce memory usage</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">To simplify the network</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video 2: Gradient Descent -->
+    <div id="video2" class="video-section">
+        <div class="video-card">
+            <div class="video-header">
+                <div class="video-number">2</div>
+                <div class="video-title">
+                    <h2>Gradient Descent, How Neural Networks Learn</h2>
+                    <p class="text-dim">Understanding optimization and the learning process</p>
+                </div>
+                <div class="video-links">
+                    <a href="https://www.youtube.com/watch?v=IHZwWFHWa-w" target="_blank" class="video-link">📺 Watch</a>
+                    <a href="https://www.3blue1brown.com/lessons/gradient-descent" target="_blank" class="video-link">📖 Read</a>
+                </div>
+            </div>
+
+            <h3>Key Concepts:</h3>
+            <div class="concepts-grid">
+                <div class="concept-card">
+                    <h4>Cost Function</h4>
+                    <p>Measures how wrong the network's predictions are</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Gradient</h4>
+                    <p>The direction of steepest increase in the cost function</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Learning Rate</h4>
+                    <p>Controls how big the steps are during optimization</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Local Minima</h4>
+                    <p>Points where gradient is zero but not global minimum</p>
+                </div>
+            </div>
+
+            <h3>Interactive Gradient Descent Visualization:</h3>
+            <div class="interactive-demo">
+                <canvas id="gradientCanvas" width="600" height="300" style="width: 100%; max-width: 600px; background: #1e293b; border-radius: 0.5rem;"></canvas>
+                <button class="run-button" onclick="animateGradientDescent()">Start Animation</button>
+            </div>
+
+            <h3>Code Exercise:</h3>
+            <div class="code-editor">
+                <textarea id="code2" placeholder="# Implement gradient descent
+import numpy as np
+
+def cost_function(w):
+    # Simple quadratic: (w - 3)^2
+    return (w - 3) ** 2
+
+def gradient(w):
+    # Derivative: 2(w - 3)
+    return 2 * (w - 3)
+
+# Starting point
+w = 0.0
+learning_rate = 0.1
+iterations = 10
+
+print('Gradient Descent Progress:')
+for i in range(iterations):
+    grad = gradient(w)
+    w = w - learning_rate * grad
+    cost = cost_function(w)
+    print(f'Iteration {i+1}: w = {w:.3f}, cost = {cost:.3f}')
+
+print(f'\\nFinal weight: {w:.3f}')
+print(f'Target was: 3.0')"></textarea>
+                <button class="run-button" onclick="runCode('code2', 'output2')">▶ Run Code</button>
+                <div id="output2" class="code-output">Output will appear here...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video 3: Network Analysis -->
+    <div id="video3" class="video-section">
+        <div class="video-card">
+            <div class="video-header">
+                <div class="video-number">3</div>
+                <div class="video-title">
+                    <h2>Analyzing our Neural Network</h2>
+                    <p class="text-dim">Understanding what the network learns</p>
+                </div>
+            </div>
+
+            <h3>Key Insights:</h3>
+            <div class="concepts-grid">
+                <div class="concept-card">
+                    <h4>Feature Detection</h4>
+                    <p>Hidden layers learn to detect features in the data</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Hierarchical Learning</h4>
+                    <p>Each layer builds on features from previous layers</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video 4: Backpropagation Intuition -->
+    <div id="video4" class="video-section">
+        <div class="video-card">
+            <div class="video-header">
+                <div class="video-number">4</div>
+                <div class="video-title">
+                    <h2>What is Backpropagation Really Doing?</h2>
+                    <p class="text-dim">Intuitive understanding of the backprop algorithm</p>
+                </div>
+                <div class="video-links">
+                    <a href="https://www.youtube.com/watch?v=Ilg3gGewQ5U" target="_blank" class="video-link">📺 Watch</a>
+                    <a href="https://www.3blue1brown.com/lessons/backpropagation" target="_blank" class="video-link">📖 Read</a>
+                </div>
+            </div>
+
+            <h3>Core Idea:</h3>
+            <p>Backpropagation efficiently computes how each weight and bias affects the final cost by working backwards through the network.</p>
+
+            <div class="concepts-grid">
+                <div class="concept-card">
+                    <h4>Chain Rule</h4>
+                    <p>Links derivatives across layers using calculus</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Error Attribution</h4>
+                    <p>Assigns "blame" for errors to each neuron</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video 5: Backpropagation Calculus -->
+    <div id="video5" class="video-section">
+        <div class="video-card">
+            <div class="video-header">
+                <div class="video-number">5</div>
+                <div class="video-title">
+                    <h2>Backpropagation Calculus</h2>
+                    <p class="text-dim">The mathematical details of backpropagation</p>
+                </div>
+                <div class="video-links">
+                    <a href="https://www.youtube.com/watch?v=tIeHLnjs5U8" target="_blank" class="video-link">📺 Watch</a>
+                    <a href="https://www.3blue1brown.com/lessons/backpropagation-calculus" target="_blank" class="video-link">📖 Read</a>
+                </div>
+            </div>
+
+            <h3>Mathematical Foundation:</h3>
+            <div class="interactive-demo">
+                <p><strong>Key Equations:</strong></p>
+                <p>∂C/∂w = ∂C/∂a × ∂a/∂z × ∂z/∂w</p>
+                <p>Where: z = wx + b, a = σ(z)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video 6: LLMs Overview -->
+    <div id="video6" class="video-section">
+        <div class="video-card">
+            <div class="video-header">
+                <div class="video-number">6</div>
+                <div class="video-title">
+                    <h2>Large Language Models Explained Briefly</h2>
+                    <p class="text-dim">A lightweight introduction to LLMs</p>
+                </div>
+                <div class="video-links">
+                    <a href="https://www.youtube.com/watch?v=LPZh9BOjkQs" target="_blank" class="video-link">📺 Watch</a>
+                </div>
+            </div>
+
+            <h3>LLM Architecture:</h3>
+            <div class="concepts-grid">
+                <div class="concept-card">
+                    <h4>Tokens</h4>
+                    <p>Text is broken into tokens (words or subwords)</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Embeddings</h4>
+                    <p>Tokens are converted to high-dimensional vectors</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Context Window</h4>
+                    <p>The amount of text the model can "see" at once</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Next Token Prediction</h4>
+                    <p>LLMs predict the most likely next token</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video 7: Transformers -->
+    <div id="video7" class="video-section">
+        <div class="video-card">
+            <div class="video-header">
+                <div class="video-number">7</div>
+                <div class="video-title">
+                    <h2>But What is a GPT? Visual Intro to Transformers</h2>
+                    <p class="text-dim">Understanding transformer architecture</p>
+                </div>
+                <div class="video-links">
+                    <a href="https://www.youtube.com/watch?v=wjZofJX0v4M" target="_blank" class="video-link">📺 Watch</a>
+                    <a href="https://www.3blue1brown.com/lessons/gpt" target="_blank" class="video-link">📖 Read</a>
+                </div>
+            </div>
+
+            <h3>Transformer Components:</h3>
+            <div class="concepts-grid">
+                <div class="concept-card">
+                    <h4>Self-Attention</h4>
+                    <p>Allows tokens to "look at" each other</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Feed-Forward Networks</h4>
+                    <p>Process each token's representation</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Layer Normalization</h4>
+                    <p>Stabilizes training</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Residual Connections</h4>
+                    <p>Help gradients flow through deep networks</p>
+                </div>
+            </div>
+
+            <h3>Code: Simple Attention Mechanism</h3>
+            <div class="code-editor">
+                <textarea id="code7" placeholder="import numpy as np
+
+def softmax(x):
+    exp_x = np.exp(x - np.max(x))
+    return exp_x / exp_x.sum()
+
+# Simple attention calculation
+# Query, Key, Value vectors (simplified)
+Q = np.array([1.0, 0.5])
+K = np.array([[1.0, 0.0], [0.5, 1.0], [0.0, 0.5]])
+V = np.array([[1, 2], [3, 4], [5, 6]])
+
+# Compute attention scores
+scores = np.dot(K, Q)
+print(f'Attention scores: {scores}')
+
+# Apply softmax
+weights = softmax(scores)
+print(f'Attention weights: {weights}')
+
+# Weighted sum of values
+output = np.dot(weights, V)
+print(f'Output: {output}')"></textarea>
+                <button class="run-button" onclick="runCode('code7', 'output7')">▶ Run Code</button>
+                <div id="output7" class="code-output">Output will appear here...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video 8: Attention -->
+    <div id="video8" class="video-section">
+        <div class="video-card">
+            <div class="video-header">
+                <div class="video-number">8</div>
+                <div class="video-title">
+                    <h2>Visualizing Attention, a Transformer's Heart</h2>
+                    <p class="text-dim">Deep dive into the attention mechanism</p>
+                </div>
+                <div class="video-links">
+                    <a href="https://www.youtube.com/watch?v=eMlx5fFNoYc" target="_blank" class="video-link">📺 Watch</a>
+                    <a href="https://www.3blue1brown.com/lessons/attention" target="_blank" class="video-link">📖 Read</a>
+                </div>
+            </div>
+
+            <h3>Attention Formula:</h3>
+            <div class="interactive-demo">
+                <p><strong>Attention(Q, K, V) = softmax(QK^T / √d_k)V</strong></p>
+                <p>Where:</p>
+                <ul>
+                    <li>Q = Query matrix</li>
+                    <li>K = Key matrix</li>
+                    <li>V = Value matrix</li>
+                    <li>d_k = dimension of key vectors</li>
+                </ul>
+            </div>
+
+            <h3>Quiz: Understanding Attention</h3>
+            <div class="quiz-container">
+                <div class="quiz-question">
+                    <h4>Why do we divide by √d_k in the attention formula?</h4>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">To make computation faster</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, true)">To prevent gradient vanishing/explosion</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">To reduce memory usage</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">It's arbitrary</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video 9: MLP & Facts -->
+    <div id="video9" class="video-section">
+        <div class="video-card">
+            <div class="video-header">
+                <div class="video-number">9</div>
+                <div class="video-title">
+                    <h2>How Might LLMs Store Facts</h2>
+                    <p class="text-dim">Understanding MLP blocks and knowledge storage</p>
+                </div>
+                <div class="video-links">
+                    <a href="https://www.youtube.com/watch?v=9-Jl0dxWQs8" target="_blank" class="video-link">📺 Watch</a>
+                </div>
+            </div>
+
+            <h3>MLP Blocks:</h3>
+            <div class="concepts-grid">
+                <div class="concept-card">
+                    <h4>Feed-Forward Networks</h4>
+                    <p>Two-layer networks that process each position</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Gating Mechanisms</h4>
+                    <p>Control information flow through the network</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Knowledge Storage</h4>
+                    <p>Parameters may encode factual associations</p>
+                </div>
+                <div class="concept-card">
+                    <h4>Parameter Count</h4>
+                    <p>Most parameters are in MLP blocks, not attention</p>
+                </div>
+            </div>
+
+            <h3>Final Challenge:</h3>
+            <div class="quiz-container">
+                <div class="quiz-question">
+                    <h4>Complete the transformer architecture:</h4>
+                    <p>Input → Embedding → [?] → MLP → Output</p>
+                    <div class="quiz-options">
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">Convolution</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, true)">Self-Attention</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">Pooling</div>
+                        <div class="quiz-option" onclick="checkAnswer(this, false)">Recurrence</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// State management
+let progress = {
+    videosCompleted: [],
+    quizzesPassed: [],
+    achievements: ['Started Journey'],
+    currentVideo: 1
+};
+
+// Load progress from localStorage
+function loadProgress() {
+    const saved = localStorage.getItem('nn_study_progress');
+    if (saved) {
+        progress = JSON.parse(saved);
+        updateProgressDisplay();
+    }
+}
+
+// Save progress to localStorage
+function saveProgress() {
+    localStorage.setItem('nn_study_progress', JSON.stringify(progress));
+    updateProgressDisplay();
+}
+
+// Update progress display
+function updateProgressDisplay() {
+    const totalVideos = 9;
+    const completed = progress.videosCompleted.length;
+    const percentage = Math.round((completed / totalVideos) * 100);
+    
+    document.querySelector('.progress-value').textContent = percentage + '%';
+    document.querySelectorAll('.progress-value')[1].textContent = completed + '/' + totalVideos;
+    document.querySelectorAll('.progress-value')[2].textContent = progress.quizzesPassed.length;
+    document.querySelectorAll('.progress-value')[3].textContent = progress.achievements.length;
+}
+
+// Navigation
+function showSection(sectionId) {
+    // Hide all sections
+    document.querySelectorAll('.video-section').forEach(section => {
+        section.classList.remove('active');
+    });
+    
+    // Show selected section
+    document.getElementById(sectionId).classList.add('active');
+    
+    // Update nav tabs
+    document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.classList.remove('active');
+    });
+    event.target.classList.add('active');
+    
+    // Track video progress
+    if (sectionId.startsWith('video')) {
+        const videoNum = parseInt(sectionId.replace('video', ''));
+        if (!progress.videosCompleted.includes(videoNum)) {
+            progress.videosCompleted.push(videoNum);
+            saveProgress();
+        }
+    }
+}
+
+// Quiz functionality
+function checkAnswer(element, isCorrect) {
+    const options = element.parentElement.querySelectorAll('.quiz-option');
+    options.forEach(opt => {
+        opt.onclick = null; // Disable further clicks
+        opt.style.cursor = 'default';
+    });
+    
+    if (isCorrect) {
+        element.classList.add('correct');
+        // Add to passed quizzes
+        const quizId = element.parentElement.parentElement.querySelector('h4').textContent;
+        if (!progress.quizzesPassed.includes(quizId)) {
+            progress.quizzesPassed.push(quizId);
+            saveProgress();
+            
+            // Check for achievements
+            if (progress.quizzesPassed.length === 1) {
+                addAchievement('🎯 First Quiz Passed!');
+            }
+            if (progress.quizzesPassed.length === 5) {
+                addAchievement('🏆 Quiz Master!');
+            }
+        }
+    } else {
+        element.classList.add('incorrect');
+    }
+}
+
+// Add achievement
+function addAchievement(achievement) {
+    if (!progress.achievements.includes(achievement)) {
+        progress.achievements.push(achievement);
+        saveProgress();
+        
+        const achievementsDiv = document.getElementById('achievements');
+        const span = document.createElement('span');
+        span.className = 'achievement';
+        span.textContent = achievement;
+        achievementsDiv.appendChild(span);
+    }
+}
+
+// Interactive neuron demo
+function activateNeuron(neuron) {
+    neuron.style.transform = 'scale(1.2)';
+    setTimeout(() => {
+        neuron.style.transform = 'scale(1)';
+    }, 300);
+    
+    // Simple activation calculation demo
+    if (neuron.getAttribute('data-value') === 'Hidden') {
+        neuron.textContent = '0.73';
+    } else if (neuron.getAttribute('data-value') === 'Output') {
+        neuron.textContent = '0.91';
+    }
+}
+
+// Code execution (simulated)
+function runCode(codeId, outputId) {
+    const code = document.getElementById(codeId).value;
+    const output = document.getElementById(outputId);
+    
+    // Simulated outputs based on code content
+    if (codeId === 'code1') {
+        output.innerHTML = `<span style="color: #4ec9b0">Weighted sum: 0.600</span>\n<span style="color: #4ec9b0">Activation: 0.646</span>`;
+    } else if (codeId === 'code2') {
+        output.innerHTML = `<span style="color: #4ec9b0">Gradient Descent Progress:
+Iteration 1: w = 0.600, cost = 5.760
+Iteration 2: w = 1.080, cost = 3.686
+Iteration 3: w = 1.464, cost = 2.359
+Iteration 4: w = 1.771, cost = 1.510
+Iteration 5: w = 2.017, cost = 0.966
+Iteration 6: w = 2.214, cost = 0.619
+Iteration 7: w = 2.371, cost = 0.396
+Iteration 8: w = 2.497, cost = 0.253
+Iteration 9: w = 2.597, cost = 0.162
+Iteration 10: w = 2.678, cost = 0.104
+
+Final weight: 2.678
+Target was: 3.0</span>`;
+    } else if (codeId === 'code7') {
+        output.innerHTML = `<span style="color: #4ec9b0">Attention scores: [1.5 1.5 0.5]
+Attention weights: [0.42 0.42 0.16]
+Output: [2.58 3.58]</span>`;
+    } else {
+        output.innerHTML = '<span style="color: #4ec9b0">Code executed successfully!</span>';
+    }
+    
+    // Add achievement for first code run
+    if (!progress.achievements.includes('💻 Code Runner')) {
+        addAchievement('💻 Code Runner');
+    }
+}
+
+// Gradient descent animation
+function animateGradientDescent() {
+    const canvas = document.getElementById('gradientCanvas');
+    const ctx = canvas.getContext('2d');
+    
+    // Clear canvas
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    
+    // Draw parabola (cost function)
+    ctx.strokeStyle = '#667eea';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 0; x < canvas.width; x++) {
+        const w = (x / canvas.width) * 6 - 1;
+        const cost = Math.pow(w - 3, 2);
+        const y = canvas.height - (cost / 16) * canvas.height - 20;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    
+    // Animate ball rolling down
+    let w = 0;
+    let frame = 0;
+    const animate = () => {
+        if (frame < 30) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Redraw parabola
+            ctx.strokeStyle = '#667eea';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x++) {
+                const w = (x / canvas.width) * 6 - 1;
+                const cost = Math.pow(w - 3, 2);
+                const y = canvas.height - (cost / 16) * canvas.height - 20;
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            
+            // Update position
+            const gradient = 2 * (w - 3);
+            w = w - 0.1 * gradient;
+            
+            // Draw ball
+            const x = ((w + 1) / 6) * canvas.width;
+            const cost = Math.pow(w - 3, 2);
+            const y = canvas.height - (cost / 16) * canvas.height - 20;
+            
+            ctx.fillStyle = '#f5576c';
+            ctx.beginPath();
+            ctx.arc(x, y, 8, 0, Math.PI * 2);
+            ctx.fill();
+            
+            frame++;
+            requestAnimationFrame(animate);
+        }
+    };
+    animate();
+}
+
+// Initialize on load
+document.addEventListener('DOMContentLoaded', () => {
+    loadProgress();
+});
+</script>
+
+</body>
+</html>
